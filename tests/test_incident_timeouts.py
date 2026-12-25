@@ -87,7 +87,7 @@ class StoreTests(unittest.IsolatedAsyncioTestCase):
         commands = AsyncMock(return_value=True)
         with patch.object(source, "redis_enabled", return_value=True), patch.object(
             source, "get_json", AsyncMock(return_value=None)
-        ), patch.object(source, "set_json", AsyncMock()), patch.object(source, "command", commands):
+        ), patch.object(source, "set_json_if_newer", AsyncMock()), patch.object(source, "command", commands):
             self.assertEqual(await source.source("k", AsyncMock(return_value={"ok": 1})), {"ok": 1})
         lease = commands.await_args_list[0]
         self.assertEqual(lease.args[0], "set")
