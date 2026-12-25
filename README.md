@@ -50,8 +50,21 @@ uv run uvicorn main:app --reload --host 0.0.0.0 --port 58352
 ```
 
 Open:
-- `http://localhost:58352/` — visual profile dashboard
-- `http://localhost:58352/docs` — Swagger UI
+- `http://localhost:58352/`: docs page
+- `http://localhost:58352/playground`: run any endpoint in the browser
+- `http://localhost:58352/docs`: Swagger UI
+
+## Docs pages
+
+The service serves these pages on [hackerrank-stats.tashif.codes](https://hackerrank-stats.tashif.codes/):
+
+- `/`: endpoints, parameters, example responses, the README card, rate limits and caching
+- `/playground`: run any endpoint in the browser
+- `/docs`, `/redoc` and `/openapi.json`: generated from the code, and marked `noindex`
+- `/robots.txt`, `/sitemap.xml` and `/llms.txt`: for crawlers and language models
+
+Edit the text in `routes/docs.py`. `routes/docs_shared.py`, `routes/docs_assets.py` and
+`tests/test_docs_seo.py` are byte-identical in every stats API repository.
 
 ## Testing
 
