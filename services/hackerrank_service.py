@@ -100,11 +100,13 @@ class HackerRankService:
 
     @staticmethod
     async def get_user_badges(username: str):
-        profile, error = await HackerRankAPI.fetch_user_profile(username)
+        (profile, error), (badges_data, badges_error) = await asyncio.gather(
+            HackerRankAPI.fetch_user_profile(username),
+            HackerRankAPI.fetch_user_badges(username),
+        )
         if error:
             return None, error
 
-        badges_data, badges_error = await HackerRankAPI.fetch_user_badges(username)
         if badges_error:
             return None, badges_error
 
@@ -112,11 +114,13 @@ class HackerRankService:
 
     @staticmethod
     async def get_user_heatmap(username: str):
-        profile, error = await HackerRankAPI.fetch_user_profile(username)
+        (profile, error), (submission_history, history_error) = await asyncio.gather(
+            HackerRankAPI.fetch_user_profile(username),
+            HackerRankAPI.fetch_user_submission_history(username),
+        )
         if error:
             return None, error
 
-        submission_history, history_error = await HackerRankAPI.fetch_user_submission_history(username)
         if history_error:
             return None, history_error
 

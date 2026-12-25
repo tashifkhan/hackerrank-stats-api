@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, Query
 
 from models.heatmap import HeatmapResponse
-from models.canonical import make_envelope
+from models.canonical import envelope_response, make_envelope
 from services import canonical_mapper
 from services.heatmap import get_user_heatmap as fetch_user_heatmap
 from services.heatmap_window import normalize_view, window_heatmap
@@ -85,4 +85,4 @@ async def get_user_heatmap(
 
     data = window_heatmap(canonical_mapper.heatmap_from(heatmap_response), view, year)
     legacy = _window_heatmap(heatmap_response.model_dump(), view, year)
-    return make_envelope(username, data, legacy=legacy)
+    return envelope_response(make_envelope(username, data, legacy=legacy))
