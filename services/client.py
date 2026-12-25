@@ -150,7 +150,9 @@ class HackerRankAPI:
 
     @staticmethod
     async def fetch_challenge_detail(slug: str) -> tuple[dict | None, str | None]:
-        data, error = await HackerRankAPI._get_json(
+        # The topic job stores the tags for a week, so a second copy of the whole
+        # challenge in the source cache only costs store commands.
+        data, error = await HackerRankAPI._fetch_json(
             HackerRankAPI.CHALLENGE_URL.format(slug=slug),
             default={},
             tolerate_statuses={404},
