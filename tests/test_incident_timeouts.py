@@ -49,14 +49,14 @@ class RequestBudgetTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(runtime, "REQUEST_BUDGET_SECONDS", 0.05), patch.object(
             middleware, "redis_enabled", return_value=True
-        ), patch.object(middleware, "get_json", side_effect=stalled):
+        ), patch.object(middleware, "get_json_many", side_effect=stalled):
             response = await request("/alice/topics")
         self.assertEqual(response.status_code, 504)
 
     async def test_unavailable_topics_keep_body_shape_and_are_not_cached(self):
         stored = AsyncMock(return_value=True)
         with patch.object(middleware, "redis_enabled", return_value=True), patch.object(
-            middleware, "get_json", AsyncMock(return_value=None)
+            middleware, "get_json_many", AsyncMock(return_value=[None, None])
         ), patch.object(middleware, "set_json", stored), patch(
             "core.enrichment.get_json", AsyncMock(return_value=None)
         ):
