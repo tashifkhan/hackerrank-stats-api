@@ -213,6 +213,10 @@ SITE = Site(
         cdn_ttl=CDN_MAX_AGE_SECONDS,
     ),
     legacy_fields=True,
+    limits_note=(
+        "When Redis is reached only through Upstash's REST API, rate limits also need "
+        "`RATE_LIMIT_ENABLED=true`."
+    ),
     endpoints=(
         Endpoint(
             "/{username}",
