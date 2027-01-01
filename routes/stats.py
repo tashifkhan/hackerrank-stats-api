@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Query
 
 from models.canonical import make_envelope
@@ -58,7 +60,17 @@ async def get_stats(username: str):
 
 @router.get("/{username}")
 async def get_summary(username: str):
-    card = await canonical_mapper.build_card(username, include_topics=False)
-    stats_response, error = await fetch_user_stats(username)
-    legacy = None if error else stats_response
-    return make_envelope(username, canonical_mapper.summary_from(card), legacy=legacy)
+    card, (stats_response, error) = await asyncio.gather(
+        canonical_mapper.build_card(username, include_topics=False),
+        fetch_user_stats(username),
+    )
+    if error:
+        # Zeros for a failed or unknown user must not be cached as a real answer.
+        return make_envelope(
+            username,
+            None,
+            legacy=StatsResponse.error("error", error),
+            status="error",
+            message=error,
+        )
+    return make_envelope(username, canonical_mapper.summary_from(card), legacy=stats_response)
